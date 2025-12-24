@@ -1,0 +1,80 @@
+{
+  "Routes": [
+    {
+      "SwaggerKey": "OrderService",
+      "DownstreamPathTemplate": "/api/{everything}",
+      "DownstreamScheme": "http",
+      "UpstreamPathTemplate": "/api/order/{everything}",
+      "UpstreamHttpMethod": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE"
+      ],
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "order-service",
+          "Port": 5000
+        }
+      ],
+      "LoadBalancerOptions": {
+        "Type": "RoundRobin"
+      }
+    },
+    {
+      "SwaggerKey": "CatalogService",
+      "DownstreamPathTemplate": "/api/{everything}",
+      "DownstreamScheme": "http",
+      "UpstreamPathTemplate": "/api/catalog/{everything}",
+      "UpstreamHttpMethod": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE"
+      ],
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "catalog-service",
+          "Port": 5000
+        }
+      ],
+      "LoadBalancerOptions": {
+        "Type": "RoundRobin"
+      }
+    }
+  ],
+  "SwaggerEndPoints": [
+    {
+      "Key": "CatalogService",
+      "Config": [
+        {
+          "Name": "Catalog Service",
+          "Version": "v1",
+          "Url": "http://catalog-service:5000/swagger/v1/swagger.json"
+        }
+      ]
+    },
+    {
+      "Key": "OrderService",
+      "Config": [
+        {
+          "Name": "Order Service",
+          "Version": "v1",
+          "Url": "http://order-service:5000/swagger/v1/swagger.json"
+        }
+      ]
+    }
+  ],
+  "GlobalConfiguration": {
+    "RateLimitOptions": {
+      "ClientIdHeader": "ClientId",
+      "QuotaExceededMessage": "API rate limit exceeded",
+      "RateLimitCounterPrefix": "ocelot_rate_limit_counter",
+      "DisableRateLimitHeaders": false,
+      "HttpStatusCode": 429,
+      "EnableRateLimiting": true,
+      "Period": "1s",
+      "Limit": 100
+    }
+  }
+}

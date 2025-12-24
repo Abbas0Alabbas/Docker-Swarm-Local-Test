@@ -1,0 +1,32 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build API-Gateway",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "build",
+        "${workspaceFolder}/API-Gateway/API-Gateway.csproj",
+        "/property:GenerateFullPaths=true",
+        "/consoleloggerparameters:NoSummary;ForceNoAlign"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "build Catalog-Service",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "build",
+        "${workspaceFolder}/Catalog-Service/Catalog-Service.csproj"
+      ]
+    },
+    {
+      "label": "build Order-Service",
+      "command": "dotnet",
+      "type": "process",
+      "args": ["build", "${workspaceFolder}/Order-Service/Order-Service.csproj"]
+    }
+  ]
+}

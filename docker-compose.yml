@@ -1,0 +1,76 @@
+version: '3.8'
+
+services:
+  catalog-service:
+    image: catalog-service:latest
+    networks:
+      - app-network
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Staging
+      - ASPNETCORE_URLS=http://+:5000
+      - Kestrel__Endpoints__Http__Url=http://+:5000
+    volumes:
+      - ./Catalog-Service/appsettings.json:/app/appsettings.json:ro
+    deploy:
+      replicas: 2
+      placement:
+        constraints:
+          - node.labels.catalog_service == true
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 120s
+
+  order-service:
+    image: order-service:latest
+    networks:
+      - app-network
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Staging
+      - ASPNETCORE_URLS=http://+:5000
+      - Kestrel__Endpoints__Http__Url=http://+:5000
+    volumes:
+      - ./Order-Service/appsettings.json:/app/appsettings.json:ro
+    deploy:
+      replicas: 2
+      placement:
+        constraints:
+          - node.labels.order_service == true
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 120s
+
+  api-gateway:
+    image: api-gateway:latest
+    networks:
+      - app-network
+    ports:
+      - target: 7000
+        published: 7000
+        protocol: tcp
+        mode: ingress
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Staging
+      - ASPNETCORE_URLS=http://+:7000
+      - Kestrel__Endpoints__Http__Url=http://+:7000
+    volumes:
+      - ./API-Gateway/appsettings.json:/app/appsettings.json:ro
+      - ./API-Gateway/ocelot.json:/app/ocelot.json:ro
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.labels.api_gateway == true
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 120s
+
+networks:
+  app-network:
+    driver: overlay
+    attachable: true
